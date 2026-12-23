@@ -502,17 +502,14 @@ def poetry_spec_to_req_str(pkg_name: str, version_spec: str) -> str:
 
 def is_wheel_supported(wheel: dict[str, Any]) -> bool:
     """Check whether a wheel file (a PyPI "urls" entry) is installable on the current platform."""
-    from packaging.tags import parse_tag, sys_tags  # pylint: disable=import-outside-toplevel
-    from wheel_filename import InvalidFilenameError, parse_wheel_filename  # pylint: disable=import-outside-toplevel
+    from packaging.tags import sys_tags  # pylint: disable=import-outside-toplevel
+    from packaging.utils import parse_wheel_filename  # pylint: disable=import-outside-toplevel
 
     try:
-        parsed_wheel_file = parse_wheel_filename(wheel["filename"])
-    except InvalidFilenameError:
+        tags = parse_wheel_filename(wheel["filename"])[-1]
+    except ValueError:  # InvalidWheelFilename, or InvalidVersion on older packaging
         return True
-    for tag in parsed_wheel_file.tag_triples():
-        if any(tag in sys_tags() for tag in list(parse_tag(tag))):
-            return True
-    return False
+    return not tags.isdisjoint(sys_tags())
 
 
 def _format_classifiers(_classifiers: str) -> str:
