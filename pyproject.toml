@@ -58,7 +58,6 @@ dependencies = [
     "thefuzz",
     'tomli; python_version < "3.11"',
     "typer",
-    "wheel-filename",
 ]
 
 [project.optional-dependencies]
